@@ -45,14 +45,38 @@ class UserService:
                                 limit=limit
                                 )
 
-    def partial_update(self, user_id: int, user: UserUpdate):
+    def replace_user(self, user_id: int, user_data: UserCreate) -> Optional[UserResponse]:
+
+        self.get_user(user_id)
+
+        update_user = {
+            "id" : user_id,
+            "name": user_data.name,
+            "email": user_data.email,
+            "age": user_data.age,
+            "role": user_data.role,
+            "created_at": datetime.now(),
+            "updated_at": datetime.now()
+        }
+
+        self.users[str(user_id)] = update_user
+
+        return UserResponse(**update_user)
+
+    def partial_update(self, user_id: int, user: UserUpdate) -> Optional[UserUpdate]:
 
         for existing_user in self.users.values():
             if existing_user["id"] == user_id:
 
                 update_user = user.model_dump(exclude_unset=True)
-                existing_user.update(**update_user)
+                existing_user.update(update_user)
 
-
+                return UserUpdate(**update_user)
         return None
+
+    def delete_user(self, user_id: int):
+
+        self.get_user(user_id)
+
+        return self.users.pop(str(user_id))
 
