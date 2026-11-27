@@ -45,15 +45,15 @@ class UserService:
                                 limit=limit
                                 )
 
-    def partial_update(self, user_id: int, user: UserUpdate) -> Optional[UserResponse]:
+    def partial_update(self, user_id: int, user: UserUpdate) -> Optional[UserUpdate]:
 
         for existing_user in self.users.values():
             if existing_user["id"] == user_id:
 
-                update_user = user.model_dump(exclude_unset=True)
+                update_user = user.model_dump()
                 existing_user.update(update_user)
 
-                return UserResponse(**update_user)
+                return UserUpdate(**update_user)
 
         return None
 
